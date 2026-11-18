@@ -1,3 +1,11 @@
-<div highchartsChart [options]="chartOptionsTrendComenzi" class="chart-container"></div>
-<div highchartsChart [options]="chartOptionsTrendComenziPerUtilizator" class="chart-container"></div>
-<div highchartsChart [options]="chartOptionsTrendComenziClientiNoi" class="chart-container"></div>
+<!-- Charts are rendered only after their data arrives: highcharts-angular's update
+     does not add series to a chart that was created without any. -->
+@if (chartOptionsTrendComenzi.series) {
+  <div highchartsChart [options]="chartOptionsTrendComenzi" class="chart-container"></div>
+}
+@if (chartOptionsTrendComenziPerUtilizator.series) {
+  <div highchartsChart [options]="chartOptionsTrendComenziPerUtilizator" class="chart-container"></div>
+}
+@if (chartOptionsTrendComenziClientiNoi.series) {
+  <div highchartsChart [options]="chartOptionsTrendComenziClientiNoi" class="chart-container"></div>
+}

@@ -69,6 +69,8 @@
       }
     </div>
     <div class="col-md-6">
-      <div highchartsChart [options]="chartOptions" class="chart-container"></div>
+      @if (chartOptions.series) {
+        <div highchartsChart [options]="chartOptions" class="chart-container"></div>
+      }
     </div>
   </div>

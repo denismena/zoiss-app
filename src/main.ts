@@ -13,9 +13,12 @@ platformBrowserDynamic().bootstrapModule(AppModule, {
   applicationProviders: [
     provideZoneChangeDetection(),
     provideHighcharts({
+      // export-data depends on Highcharts.Exporting, which is registered by the
+      // exporting module — so it must load after exporting, not in parallel.
       modules: () => [
-        import('highcharts/esm/modules/exporting'),
-        import('highcharts/esm/modules/export-data'),
+        import('highcharts/esm/modules/exporting').then(
+          () => import('highcharts/esm/modules/export-data')
+        ),
         import('highcharts/esm/highcharts-more'),
       ],
     }),
