@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatAutocompleteSelectedEvent, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { DestroyRef, inject } from '@angular/core';
@@ -15,7 +15,7 @@ import { SecurityService } from 'src/app/security/security.service';
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class UtilizatoriAutocompleteComponent implements OnInit, AfterViewInit, OnDestroy {
+export class UtilizatoriAutocompleteComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
 
   utilizatori: UtilizatoriDTO[];
   utilizatorCtrl: FormControl = new FormControl();
@@ -41,6 +41,12 @@ export class UtilizatoriAutocompleteComponent implements OnInit, AfterViewInit, 
 
   ngOnInit(): void {
     this.loadUtilizatoriList();
+  }
+
+  // The parent may load the preselected value after this component's list has loaded.
+  ngOnChanges(): void {
+    if (this.preselectUtilizator != undefined)
+      this.utilizatorCtrl.setValue(this.preselectUtilizator);
   }
 
   loadUtilizatoriList(){

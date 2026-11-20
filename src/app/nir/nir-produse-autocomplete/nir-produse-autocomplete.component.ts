@@ -38,6 +38,8 @@ export class NirProduseAutocompleteComponent implements OnInit {
   produsToDisplay: produseNirDTO[];
   umList: umDTO[]=[];
   isEditMode: boolean=false;
+  /** The table row currently loaded in the form (null when adding a new row). */
+  private editedRow: produseNirDTO | null = null;
 
   private destroyRef = inject(DestroyRef);
   constructor(private formBuilder:FormBuilder, 
@@ -101,27 +103,29 @@ export class NirProduseAutocompleteComponent implements OnInit {
   }
 
   saveChanges(){
-    if(this.form.get('id')?.value !=null && this.isEditMode){
-      let index = this.selectedProdus.findIndex(a => a.id === Number(this.form.get('id')?.value));
-      this.selectedProdus[index]=this.form.value;
-    }
+    // The row being edited is found by reference: unsaved rows all have id null, so matching on id would
+    // overwrite (or, before, duplicate) the wrong row.
+    const index = this.isEditMode && this.editedRow ? this.selectedProdus.indexOf(this.editedRow) : -1;
+    if (index >= 0) this.selectedProdus[index] = this.form.value;
     else this.selectedProdus.push(this.form.value);
     if (this.table !== undefined){
       this.table.renderRows();
     }
-    this.form.reset();
-    this.produsAuto.clearSelection();
-    this.furnizoriAuto.clearSelection();
-    this.isEditMode = false;
+    this.clearForm();
   }
 
-  remove(produs:any){
-    const index = this.selectedProdus.findIndex(a => a.id === produs.id);
+  remove(produs:produseNirDTO){
+    // By reference, not by id: unsaved rows all have id null, so findIndex on id removed the first unsaved row.
+    const index = this.selectedProdus.indexOf(produs);
+    if (index < 0) return;
     this.selectedProdus.splice(index, 1);
     this.table.renderRows();
+    // Saving after removing the row being edited would add it back as a new row.
+    if (this.editedRow === produs) this.clearForm();
   }
 
-  edit(produs:any){
+  edit(produs:produseNirDTO){
+    this.editedRow = produs;
     // Remove the 'isLivrat' property from produs
     //delete produs.isLivrat;
     //produs.produsStocValoare = produs.produsStocValoare;
@@ -149,7 +153,8 @@ export class NirProduseAutocompleteComponent implements OnInit {
     this.form.reset();
     this.produsAuto.clearSelection();
     this.furnizoriAuto.clearSelection();
-    this.isEditMode = false; 
+    this.isEditMode = false;
+    this.editedRow = null;
   }
 
   selectUM(um: any){       

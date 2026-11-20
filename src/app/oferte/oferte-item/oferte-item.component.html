@@ -6,7 +6,10 @@
           <div class="col-md-3">
             <mat-label>Numar</mat-label>
             <mat-form-field appearance="outline">
-              <input formControlName="numar" matInput>
+              <input formControlName="numar" matInput [readonly]="!model">
+              @if (!model) {
+                <mat-hint>Numarul final se atribuie la salvare</mat-hint>
+              }
               <mat-error>{{form.get("numar")?.getError("required")?.message}}</mat-error>
               <mat-error>{{form.get("numar")?.getError("numeric")?.message}}</mat-error>
             </mat-form-field>

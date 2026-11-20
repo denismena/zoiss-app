@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatAutocompleteSelectedEvent, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatDialog } from '@angular/material/dialog';
@@ -17,7 +17,7 @@ import { ArhitectiService } from '../arhitecti.service';
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class ArhitectiAutocompleteComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ArhitectiAutocompleteComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
 
   arhitecti: arhitectiDTO[];
   private destroyRef = inject(DestroyRef);
@@ -48,6 +48,12 @@ export class ArhitectiAutocompleteComponent implements OnInit, AfterViewInit, On
   dataFromDialog : any;
   ngOnInit(): void {
     this.loadArhitectList();
+  }
+
+  // The parent may load the preselected value after this component's list has loaded.
+  ngOnChanges(): void {
+    if (this.preselectArhitect != undefined)
+      this.arhitectCtrl.setValue(this.preselectArhitect);
   }
 
   loadArhitectList(){

@@ -24,14 +24,17 @@ export function parseWebAPIErrors(response: any): string[] {
     const body = response?.error;
 
     if (body && typeof body === 'object' && !Array.isArray(body)) {
-        // ValidationProblemDetails
+        // ValidationProblemDetails. Keys are C# paths ("ComenziProduses[2].Cantitate", "[1].Valoare", "" for the
+        // whole request); the API's messages already name the field or product, so only the messages are shown.
         if (body.errors && typeof body.errors === 'object') {
-            const result: string[] = [];
-            Object.entries(body.errors).forEach(([field, messages]) => {
+            const result = new Set<string>();
+            Object.values(body.errors).forEach(messages => {
                 const list = Array.isArray(messages) ? messages : [messages];
-                list.forEach(message => result.push(field ? `${field}: ${message}` : `${message}`));
+                list.forEach(message => {
+                    if (typeof message === 'string' && message.trim()) result.add(message);
+                });
             });
-            if (result.length > 0) return result;
+            if (result.size > 0) return [...result];
         }
         // ProblemDetails
         if (typeof body.detail === 'string' && body.detail.trim()) return [body.detail];

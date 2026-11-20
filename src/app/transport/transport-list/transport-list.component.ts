@@ -194,10 +194,10 @@ export class TransportListComponent implements OnInit {
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: id => this.router.navigate(['/livrari/edit/' + id]),
-            error: error => this.errors = parseWebAPIErrors(error)
+            error: error => { this.errors = parseWebAPIErrors(error); this.cdr.markForCheck(); }
           });
         }
-        else this.errors.push("Nu ati selectat nici o comanda!");
+        else { this.errors = [...this.errors, "Nu ati selectat nici o comanda!"]; this.cdr.markForCheck(); }
       }      
     });
   }

@@ -73,7 +73,9 @@ export class ComenziItemComponent implements OnInit {
     }    
     else 
     {      
-      //on add form get the next contract number
+      //on add form show a preview of the next number. The server assigns the real one on save,
+      //so the field is read-only and not required, and cancelling uses up nothing.
+      this.form.get('numar')?.clearValidators();
       this.comenziService.getNextNumber()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(data=>{

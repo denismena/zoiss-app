@@ -204,7 +204,7 @@ export class ComenziListComponent implements OnInit {
     .pipe(takeUntilDestroyed(this.destroyRef))
     .subscribe({
       next: id => this.router.navigate(['/comenziFurnizor/edit/' + id]),
-      error: error => this.errors = parseWebAPIErrors(error)
+      error: error => { this.errors = parseWebAPIErrors(error); this.cdr.markForCheck(); }
     });
   }
 
@@ -292,10 +292,10 @@ export class ComenziListComponent implements OnInit {
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: () => this.router.navigate(['/comenziFurnizor/edit/' + comandaFurnizorId]),
-            error: error => this.errors = parseWebAPIErrors(error)
+            error: error => { this.errors = parseWebAPIErrors(error); this.cdr.markForCheck(); }
           });
         }
-        else this.errors.push("Nu ati selectat nici o comanda!");
+        else { this.errors = [...this.errors, "Nu ati selectat nici o comanda!"]; this.cdr.markForCheck(); }
       }      
     });
     

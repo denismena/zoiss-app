@@ -1,6 +1,8 @@
 import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { switchMap } from 'rxjs';
+import { NotificationService } from 'src/app/utilities/notification.service';
 import { parseWebAPIErrors } from 'src/app/utilities/utils';
 import { ComenziService } from '../../comenzi.service';
 import { comenziDTO } from '../comenzi.model';
@@ -16,18 +18,23 @@ export class ComenziCreateComponent implements OnInit {
 
   private destroyRef = inject(DestroyRef);
   errors: string[] = [];
+  private notificationService = inject(NotificationService);
   constructor(private router:Router, private comenziService: ComenziService) { }
 
   nextNumber: number = 1;
-  ngOnInit(): void {    
+  ngOnInit(): void {
   }
 
   saveChanges(comenziDTO:comenziDTO){
-    this.comenziService.create(comenziDTO)
-    .pipe(takeUntilDestroyed(this.destroyRef))
-    .subscribe(()=>{
+    // The server assigns the number at save time (the form only shows a preview), so read back the real one.
+    this.comenziService.create({...comenziDTO, numar: 0})
+    .pipe(
+      switchMap(id => this.comenziService.getById(id)),
+      takeUntilDestroyed(this.destroyRef))
+    .subscribe(comanda=>{
+      this.notificationService.showSuccess(`Comanda nr. ${comanda.numar} a fost salvata.`);
       this.router.navigate(['/comenzi'])
-    }, 
+    },
     error => {
       console.error('error', error);
       this.errors = parseWebAPIErrors(error);
