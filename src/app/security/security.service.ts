@@ -88,8 +88,9 @@ export class SecurityService {
     const dataToken = JSON.parse(atob(token.split('.')[1]));
     return dataToken[field];
   }
-  register(userCredentials: userCredentials):Observable<authentificationResponse>{
-    return this.http.post<authentificationResponse>(this.apiUrl+"/create", userCredentials);
+  // The API answers 201 Created with the new user's id as plain text, so it must not be parsed as JSON.
+  register(userCredentials: userCredentials):Observable<string>{
+    return this.http.post(this.apiUrl+"/create", userCredentials, { responseType: 'text' });
   }
 
   edit(id:string, utilizatoriDTO: UtilizatoriDTO):Observable<authentificationResponse>{    

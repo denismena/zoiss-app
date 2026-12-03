@@ -37,11 +37,8 @@ export class RegisterComponent implements OnInit {
     this.securityService.register(userCredentials)
     .pipe(takeUntilDestroyed(this.destroyRef))
     .subscribe({
-      next: authenticationResponse => {
-        if(authenticationResponse == null){
-          this.success=true;        
-        }
-      },
+      // The API answers 201 Created with the new user's id; any success response means the account was created.
+      next: () => this.success = true,
       error: error => this.errors = parseWebAPIErrors(error)
     });
   }
