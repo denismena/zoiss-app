@@ -57,6 +57,8 @@ export class ComenziProduseAutocompleteComponent implements OnInit {
   perCutieSet!: number;
   pretSet!: number;
   isEditMode: boolean=false;
+  /** The table row loaded into the form by edit(); saveChanges() replaces this row. */
+  private editingRow: produseComandaDTO | null = null;
 
   ngOnInit(): void {
     this.form = this.formBuilder.group({
@@ -150,11 +152,11 @@ export class ComenziProduseAutocompleteComponent implements OnInit {
   }
 
   saveChanges(){
-    if(this.form.get('id')?.value !=null && this.isEditMode){
-      let index = this.selectedProdus.findIndex(a => a.id === Number(this.form.get('id')?.value));
-      this.selectedProdus[index]=this.form.value;
-    }
+    // Rows are found by object, not by id: rows not saved yet all have id null.
+    const index = this.isEditMode ? this.selectedProdus.indexOf(this.editingRow!) : -1;
+    if(index >= 0) this.selectedProdus[index]=this.form.value;
     else this.selectedProdus.push(this.form.value);
+    this.editingRow = null;
 
     this.syncPriceForProduct(this.form.value.produsId, this.form.value.pretUm);
 
@@ -203,11 +205,14 @@ export class ComenziProduseAutocompleteComponent implements OnInit {
     return this.selectedProdus.map(t => t.cutii).reduce((acc, value) => Number(acc) + Number(value), 0);
   }
   remove(produs:any){
-    const index = this.selectedProdus.findIndex(a => a.id === produs.id);
+    const index = this.selectedProdus.indexOf(produs);
+    if(index < 0) return;
     this.selectedProdus.splice(index, 1);
+    if(produs === this.editingRow) this.clearForm();
     this.table.renderRows();
   }
   edit(produs:any){
+    this.editingRow = produs;
     // Remove the 'isLivrat' property from produs
     delete produs.isLivrat;
     produs.produsStocValoare = produs.produsStocValoare;
@@ -234,7 +239,8 @@ export class ComenziProduseAutocompleteComponent implements OnInit {
     this.form.reset();
     this.produsAuto.clearSelection();
     this.furnizoriAuto.clearSelection();
-    this.isEditMode = false; 
+    this.isEditMode = false;
+    this.editingRow = null;
   }
   selectUM(um: any){       
     this.form.get('um')?.setValue(um.source.triggerValue);

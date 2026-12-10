@@ -186,7 +186,7 @@
     @if (element.id !=null && element.isInComanda==false) {
       <mat-icon color="primary" (click)="edit(element)">edit</mat-icon>
     }
-    @if (element.isInComanda==false) {
+    @if (element.isInComanda!=true) {
       <mat-icon color="accent" matTooltip="Duplica" (click)="duplicate(element)">content_copy</mat-icon>
       <mat-icon mat-list-icon [ngStyle]="{'color':'red'}" (click)="remove(element)">close</mat-icon>
     }

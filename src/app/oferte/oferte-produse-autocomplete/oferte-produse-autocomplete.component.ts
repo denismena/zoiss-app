@@ -64,7 +64,9 @@ export class OferteProduseAutocompleteComponent implements OnInit {
   perCutieSet!: number;
   pretSet!: number;
   isEditMode: boolean=false;
-  
+  /** The table row loaded into the form by edit(); saveChanges() replaces this row. */
+  private editingRow: produseOfertaDTO | null = null;
+
   ngOnInit(): void {
     this.form = this.formBuilder.group({
       produsId:[null, {validators:[Validators.required]}],
@@ -167,17 +169,19 @@ export class OferteProduseAutocompleteComponent implements OnInit {
   }
 
   saveChanges(){
-    if(this.form.get('id')?.value !=null && this.isEditMode){
-      let index = this.selectedProdusFiltered.findIndex(a => a.id === Number(this.form.get('id')?.value));
-      this.selectedProdusFiltered[index]=this.form.value;
-
-      let index2 = this.selectedProdus.findIndex(a => a.id === Number(this.form.get('id')?.value));
+    // Rows are found by object, not by id: rows not saved yet all have id null.
+    // selectedProdusFiltered is a view of selectedProdus holding the same row objects.
+    const index2 = this.isEditMode ? this.selectedProdus.indexOf(this.editingRow!) : -1;
+    if(index2 >= 0){
+      const index = this.selectedProdusFiltered.indexOf(this.editingRow!);
+      if(index >= 0) this.selectedProdusFiltered[index]=this.form.value;
       this.selectedProdus[index2]=this.form.value;
     }
     else {
       this.selectedProdusFiltered.push(this.form.value);
       this.selectedProdus.push(this.form.value);
-    }    
+    }
+    this.editingRow = null;
 
     this.syncPriceForProduct(this.form.value.produsId, this.form.value.pretUm);
 
@@ -190,6 +194,7 @@ export class OferteProduseAutocompleteComponent implements OnInit {
     this.isEditMode = false;
   }
   edit(produs:any){
+    this.editingRow = produs;
     this.form.setValue(produs);
     this.produseService.getById(produs.produsId)
     .pipe(takeUntilDestroyed(this.destroyRef))
@@ -212,7 +217,8 @@ export class OferteProduseAutocompleteComponent implements OnInit {
     this.form.reset();
     this.produsAuto.clearSelection();
     this.furnizoriAuto.clearSelection();
-    this.isEditMode = false; 
+    this.isEditMode = false;
+    this.editingRow = null;
   }
   onCantitateChange(event: any){
     var cantInt = Number(event.target.value??0) * 1000;
@@ -250,11 +256,12 @@ export class OferteProduseAutocompleteComponent implements OnInit {
     return this.selectedProdusFiltered.map(t => t.cutii).reduce((acc, value) => Number(acc) + Number(value), 0);
   }
   remove(produs:any){
-    const index = this.selectedProdusFiltered.findIndex(a => a.id === produs.id);
-    this.selectedProdusFiltered.splice(index, 1);
-    
-    const index2 = this.selectedProdus.findIndex(a => a.id === produs.id);
-    this.selectedProdus.splice(index2, 1);
+    const index = this.selectedProdusFiltered.indexOf(produs);
+    if(index >= 0) this.selectedProdusFiltered.splice(index, 1);
+
+    const index2 = this.selectedProdus.indexOf(produs);
+    if(index2 >= 0) this.selectedProdus.splice(index2, 1);
+    if(produs === this.editingRow) this.clearForm();
     this.table.renderRows();
   }
 
